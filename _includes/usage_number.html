@@ -1,25 +1,21 @@
 {%- comment -%}
-  One approximate usage number for the Build Statuses page, rounded and linked to its source.
+  One approximate usage number for the Build Statuses page, linked to its source.
   Parameters: p (a project entry from site.data.usage.projects), kind ("downloads" or "users").
-  Monthly downloads get /mo. Shows a dash when there is no number.
-  Data comes from _data/usage.yml, written by tools/usage/collect_usage.sh.
+  Downloads are always the last 30 days, shown in thousands (k). Used by is a count of repositories.
+  Shows a dash when there is no number. Data comes from _data/usage.yml, written by tools/usage/collect_usage.sh.
 {%- endcomment -%}
 {%- if include.kind == "users" -%}
   {%- assign n = include.p.users -%}
   {%- assign source = include.p.users_source -%}
-  {%- assign period = "" -%}
 {%- else -%}
   {%- assign n = include.p.downloads -%}
   {%- assign source = include.p.downloads_source -%}
-  {%- assign period = include.p.downloads_period -%}
 {%- endif -%}
 {%- if n -%}
 <a href="{{ source }}">
-{%- if n >= 1000000 -%}{{ n | divided_by: 1000000.0 | round: 1 }}M
+{%- if include.kind == "users" -%}{{ n }}
 {%- elsif n >= 10000 -%}{{ n | divided_by: 1000.0 | round }}k
-{%- elsif n >= 1000 -%}{{ n | divided_by: 1000.0 | round: 1 }}k
-{%- else -%}{{ n }}
+{%- else -%}{{ n | divided_by: 1000.0 | round: 1 }}k
 {%- endif -%}
-{%- if period == "month" -%}/mo{%- endif -%}
 </a>
 {%- else -%}—{%- endif -%}

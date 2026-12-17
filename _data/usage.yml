@@ -2,19 +2,16 @@
 updated: 2026-12-17
 projects:
   net:
-    downloads: 12872595
-    downloads_period: total
-    downloads_source: "https://www.nuget.org/packages/ApprovalTests"
+    downloads: 175363
+    downloads_source: "https://www.nugettrends.com/packages?ids=ApprovalTests"
     users: 3456
     users_source: "https://github.com/approvals/ApprovalTests.Net/network/dependents"
   cpp:
-    downloads: 37654
-    downloads_period: total
     downloads_source: "https://github.com/approvals/ApprovalTests.cpp/releases"
+    downloads_total: 37655
   cppqt:
-    downloads: 108
-    downloads_period: total
     downloads_source: "https://github.com/approvals/ApprovalTests.cpp.Qt/releases"
+    downloads_total: 108
   go:
     users: 1
     users_source: "https://pkg.go.dev/github.com/approvals/go-approval-tests?tab=importedby"
@@ -23,35 +20,29 @@ projects:
     users_source: "https://github.com/approvals/ApprovalTests.Java/network/dependents"
   js:
     downloads: 51503
-    downloads_period: month
     downloads_source: "https://www.npmjs.com/package/@approval-tests/approvals"
     users: 352
     users_source: "https://github.com/approvals/Approvals.NodeJS/network/dependents"
   labview:
-    downloads: 2651
-    downloads_period: total
     downloads_source: "https://www.vipm.io/package/sas_lib_approval_tests/"
+    downloads_total: 2651
   php:
-    downloads: 4422
-    downloads_period: month
+    downloads: 4423
     downloads_source: "https://packagist.org/packages/approvals/approval-tests/stats"
     users: 1258
     users_source: "https://github.com/approvals/ApprovalTests.php/network/dependents"
   python:
     downloads: 108594
-    downloads_period: month
     downloads_source: "https://pypistats.org/packages/approvaltests"
     users: 630
     users_source: "https://github.com/approvals/ApprovalTests.Python/network/dependents"
   ruby:
-    downloads: 1992524
-    downloads_period: total
-    downloads_source: "https://rubygems.org/gems/approvals"
+    downloads: 28811
+    downloads_source: "https://bestgems.org/gems/approvals"
     users: 234
     users_source: "https://github.com/approvals/ApprovalTests.Ruby/network/dependents"
   dart:
     downloads: 1234
-    downloads_period: month
     downloads_source: "https://pub.dev/packages/approval_tests"
     users: 7
     users_source: "https://github.com/approvals/ApprovalTests.Dart/network/dependents"

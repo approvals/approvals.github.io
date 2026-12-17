@@ -8,7 +8,7 @@ title: Build Statuses
 
 
 {% assign u = site.data.usage.projects %}
-| Project | Status | Downloads | Used by |
+| Project | Status | Downloads / month | Used by |
 |---------|--------|-----------|---------|
 | [.Net](https://github.com/approvals/ApprovalTests.Net) | [![Build status](https://ci.appveyor.com/api/projects/status/5w53btmaydibgr9a?svg=true)](https://ci.appveyor.com/project/isidore/approvaltests-net) | {% include usage_number.html p=u.net kind="downloads" %} | {% include usage_number.html p=u.net kind="users" %} |
 | [C++](https://github.com/approvals/ApprovalTests.cpp) | [![Actions Status](https://github.com/approvals/ApprovalTests.cpp/actions/workflows/github_actions_build.yml/badge.svg?branch=master)](https://github.com/approvals/ApprovalTests.cpp/actions/workflows/github_actions_build.yml) [![Build Status](https://github.com/approvals/ApprovalTests.cpp/actions/workflows/cygwin.yml/badge.svg?branch=master)](https://github.com/approvals/ApprovalTests.cpp/actions/workflows/cygwin.yml) [![Build Status](https://github.com/approvals/ApprovalTests.cpp/actions/workflows/mingw.yml/badge.svg?branch=master)](https://github.com/approvals/ApprovalTests.cpp/actions/workflows/mingw.yml) | {% include usage_number.html p=u.cpp kind="downloads" %} | {% include usage_number.html p=u.cpp kind="users" %} |
@@ -27,7 +27,7 @@ title: Build Statuses
 | [Dart](https://github.com/approvals/ApprovalTests.Dart) | [![Build and test](https://github.com/approvals/ApprovalTests.Dart/actions/workflows/build_and_test.yml/badge.svg)](https://github.com/approvals/ApprovalTests.Dart/actions/workflows/build_and_test.yml) | {% include usage_number.html p=u.dart kind="downloads" %} | {% include usage_number.html p=u.dart kind="users" %} |
 | [Elixir](https://github.com/approvals/ApprovalTests.Elixir) | [![.github/workflows/test.yml](https://github.com/approvals/Approvaltests.Elixir/actions/workflows/test.yml/badge.svg)](https://github.com/approvals/Approvaltests.Elixir/actions/workflows/test.yml) | — | — |
 
-_Downloads and Used by are approximate, updated {{ site.data.usage.updated }}. Downloads are all-time unless marked /mo. Used by counts GitHub repositories that depend on the project (for Go, modules that import it on pkg.go.dev)._
+_Approximate, updated {{ site.data.usage.updated }}. Downloads / month is downloads in the last 30 days, in thousands (k). Used by counts GitHub repositories that depend on the project (for Go, modules that import it on pkg.go.dev). C++ and LabVIEW only publish all-time totals, so their monthly numbers appear once 30 days of totals have been recorded._
 
 ## Starter Projects
 
