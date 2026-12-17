@@ -30,6 +30,9 @@ This formatting applies every time you present a decision, even a quick one — 
 ## Markdown
 Numbered lists in markdown files prefix every item with `1.`, not an incrementing sequence.
 
+## Branching
+This repo uses trunk-based development. Commit directly to `master`; don't create branches.
+
 ## Commit messages
 Use `tools/create-commit-message.sh` to build every commit message in this repo. Run `bash tools/create-commit-message.sh <risk> <intention> "<message>"` and use its stdout as the commit message.
 See `InternalDocuments/commit_notation.md` for what the risk and intention codes mean.
