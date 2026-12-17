@@ -44,7 +44,7 @@ projects:
     users: 630
     users_source: "https://github.com/approvals/ApprovalTests.Python/network/dependents"
   ruby:
-    downloads: 1992511
+    downloads: 1992524
     downloads_period: total
     downloads_source: "https://rubygems.org/gems/approvals"
     users: 234
