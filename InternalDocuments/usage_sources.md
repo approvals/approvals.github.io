@@ -56,9 +56,9 @@ Repos where GitHub can't detect dependents (C++, Go, Swift, LabVIEW and others) 
 
 1. JavaScript adds both npm package names together (`approvals` and `@approval-tests/approvals`).
 1. Starter projects and koans get no numbers.
+1. .Net counts the `ApprovalTests` package only, not related packages such as `ApprovalUtilities`.
 1. Downloads are the last 30 days in thousands (k); Used by stays a plain count of repositories, so small counts stay readable.
 
 ## Open questions
 
-1. For .Net, should the count include the related packages (`ApprovalUtilities` and others)? Most of them are installed along with `ApprovalTests`, so adding them would count the same users twice. The page uses `ApprovalTests` only.
 1. Java: can anyone read the Sonatype Central Portal download numbers? Until then, Java shows "Used by" only.
