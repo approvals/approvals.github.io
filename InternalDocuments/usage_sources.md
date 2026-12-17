@@ -56,6 +56,7 @@ Repos where GitHub can't detect dependents (C++, Go, Swift, LabVIEW and others) 
 
 1. JavaScript adds both npm package names together (`approvals` and `@approval-tests/approvals`).
 1. Starter projects and koans get no numbers.
+1. Downloads are the last 30 days in thousands (k); Used by stays a plain count of repositories, so small counts stay readable.
 
 ## Open questions
 
