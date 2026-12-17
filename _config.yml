@@ -14,3 +14,11 @@ markdown: kramdown
 plugins:
   - jemoji
   - jekyll-spaceship
+
+# Not part of the site. Setting this replaces Jekyll's default list, so Gemfile is repeated here.
+exclude:
+  - AGENTS.md
+  - InternalDocuments
+  - tools
+  - Gemfile
+  - Gemfile.lock
