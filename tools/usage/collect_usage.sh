@@ -1,5 +1,5 @@
 #!/bin/bash
-# Fetch approximate usage numbers for every main project and write them to _data/usage.yml,
+# Fetch approximate usage numbers (downloads in the last 30 days, and "Used by") for every main project and write them to _data/usage.yml,
 # which builds/index.md reads. See InternalDocuments/usage_sources.md for where each number comes from.
 # If any source fails, nothing is written and the script exits non-zero, naming the failed sources.
 # Usage: tools/usage/collect_usage.sh [output-file]
@@ -10,6 +10,27 @@ out=${1:-"$here/../../_data/usage.yml"}
 tmp=$(mktemp)
 failures=$(mktemp)
 trap 'rm -f "$failures"' EXIT
+
+root="$here/../.."
+
+# to_epoch <YYYY-MM-DD>: seconds since 1970, on Linux (GNU date) and macOS (BSD date)
+to_epoch() { date -u -d "$1" +%s 2>/dev/null || date -u -j -f %Y-%m-%d "$1" +%s; }
+
+# monthly_from_history <id> <total>: for sources that only publish an all-time total, the downloads in the last
+# 30 days, from the total this script stored in _data/usage.yml at least 30 days ago (scaled to exactly 30 days).
+# Prints nothing until such a version exists in git history.
+monthly_from_history() {
+    local rev old old_total old_date days
+    rev=$(git -C "$root" rev-list -1 --before="30 days ago" HEAD -- _data/usage.yml 2>/dev/null || true)
+    [ -n "$rev" ] && [ -n "$2" ] || return 0
+    old=$(git -C "$root" show "$rev:_data/usage.yml")
+    old_total=$(echo "$old" | awk -v id="$1" '$0 == "  " id ":" {f = 1; next} /^  [a-z]/ {f = 0} f && $1 == "downloads_total:" {print $2}')
+    old_date=$(echo "$old" | awk '$1 == "updated:" {print $2}')
+    [ -n "$old_total" ] && [ -n "$old_date" ] || return 0
+    days=$(( ($(date -u +%s) - $(to_epoch "$old_date")) / 86400 ))
+    [ "$days" -gt 0 ] || return 0
+    echo $(( ($2 - old_total) * 30 / days ))
+}
 
 # fetch <script> <args...>: run one source script, print its number, or record a failure.
 # It runs inside $(...), a subshell, so failures go to a file rather than a variable.
@@ -23,13 +44,23 @@ fetch() {
     fi
 }
 
-# project <id> <downloads> <period> <downloads_source> <users> <users_source>
+# project <id> <downloads_last_30_days> <downloads_source> <users> <users_source> [downloads_total]
+# downloads_total is stored only for sources without monthly numbers, so a later run can compute them.
 project() {
     {
         echo "  $1:"
-        [ -z "$2" ] || printf '    downloads: %s\n    downloads_period: %s\n    downloads_source: "%s"\n' "$2" "$3" "$4"
-        [ -z "$5" ] || printf '    users: %s\n    users_source: "%s"\n' "$5" "$6"
+        [ -z "$2" ] || printf '    downloads: %s\n' "$2"
+        [ -z "$3" ] || printf '    downloads_source: "%s"\n' "$3"
+        [ -z "${6:-}" ] || printf '    downloads_total: %s\n' "$6"
+        [ -z "$4" ] || printf '    users: %s\n    users_source: "%s"\n' "$4" "$5"
     } >> "$tmp"
+}
+
+# project_from_total <id> <downloads_source> <users> <users_source> <script> <args...>
+project_from_total() {
+    local total
+    total=$(fetch "${@:5}")
+    project "$1" "$(monthly_from_history "$1" "$total")" "$2" "$3" "$4" "$total"
 }
 
 gh_deps="https://github.com/approvals/%s/network/dependents"
@@ -42,37 +73,34 @@ deps() { printf "$gh_deps" "$1"; }
 } > "$tmp"
 
 project net \
-    "$(fetch nuget.sh ApprovalTests)" total "https://www.nuget.org/packages/ApprovalTests" \
+    "$(fetch nuget.sh ApprovalTests)" "https://www.nugettrends.com/packages?ids=ApprovalTests" \
     "$(fetch github_dependents.sh approvals/ApprovalTests.Net)" "$(deps ApprovalTests.Net)"
-project cpp \
-    "$(fetch github_releases.sh approvals/ApprovalTests.cpp)" total "https://github.com/approvals/ApprovalTests.cpp/releases" \
-    "" ""
-project cppqt \
-    "$(fetch github_releases.sh approvals/ApprovalTests.cpp.Qt)" total "https://github.com/approvals/ApprovalTests.cpp.Qt/releases" \
-    "" ""
+project_from_total cpp "https://github.com/approvals/ApprovalTests.cpp/releases" "" "" \
+    github_releases.sh approvals/ApprovalTests.cpp
+project_from_total cppqt "https://github.com/approvals/ApprovalTests.cpp.Qt/releases" "" "" \
+    github_releases.sh approvals/ApprovalTests.cpp.Qt
 project go \
-    "" "" "" \
+    "" "" \
     "$(fetch goimporters.sh github.com/approvals/go-approval-tests)" "https://pkg.go.dev/github.com/approvals/go-approval-tests?tab=importedby"
 project java \
-    "" "" "" \
+    "" "" \
     "$(fetch github_dependents.sh approvals/ApprovalTests.Java)" "$(deps ApprovalTests.Java)"
 project js \
-    "$(fetch npm.sh approvals @approval-tests/approvals)" month "https://www.npmjs.com/package/@approval-tests/approvals" \
+    "$(fetch npm.sh approvals @approval-tests/approvals)" "https://www.npmjs.com/package/@approval-tests/approvals" \
     "$(fetch github_dependents.sh approvals/Approvals.NodeJS)" "$(deps Approvals.NodeJS)"
-project labview \
-    "$(fetch vipm.sh sas_lib_approval_tests)" total "https://www.vipm.io/package/sas_lib_approval_tests/" \
-    "" ""
+project_from_total labview "https://www.vipm.io/package/sas_lib_approval_tests/" "" "" \
+    vipm.sh sas_lib_approval_tests
 project php \
-    "$(fetch packagist.sh approvals/approval-tests)" month "https://packagist.org/packages/approvals/approval-tests/stats" \
+    "$(fetch packagist.sh approvals/approval-tests)" "https://packagist.org/packages/approvals/approval-tests/stats" \
     "$(fetch github_dependents.sh approvals/ApprovalTests.php)" "$(deps ApprovalTests.php)"
 project python \
-    "$(fetch pypi.sh approvaltests)" month "https://pypistats.org/packages/approvaltests" \
+    "$(fetch pypi.sh approvaltests)" "https://pypistats.org/packages/approvaltests" \
     "$(fetch github_dependents.sh approvals/ApprovalTests.Python)" "$(deps ApprovalTests.Python)"
 project ruby \
-    "$(fetch rubygems.sh approvals)" total "https://rubygems.org/gems/approvals" \
+    "$(fetch rubygems.sh approvals)" "https://bestgems.org/gems/approvals" \
     "$(fetch github_dependents.sh approvals/ApprovalTests.Ruby)" "$(deps ApprovalTests.Ruby)"
 project dart \
-    "$(fetch pubdev.sh approval_tests)" month "https://pub.dev/packages/approval_tests" \
+    "$(fetch pubdev.sh approval_tests)" "https://pub.dev/packages/approval_tests" \
     "$(fetch github_dependents.sh approvals/ApprovalTests.Dart)" "$(deps ApprovalTests.Dart)"
 
 if [ -s "$failures" ]; then

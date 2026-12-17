@@ -8,13 +8,19 @@ This explains where each number comes from. Small scripts fetch them all automat
 1. **Downloads**: what the package registry reports. This is easy to automate, but it overcounts, because every CI build downloads the package again.
 1. **Users**: how many GitHub repositories depend on the project ("Used by" on GitHub's dependents page). This is closer to real users, but it misses private code and it only works where GitHub can parse the build files.
 
-Where we can, show both. Where a registry reports the last 30 days, the page shows that (marked `/mo`); otherwise it shows the all-time total.
+Where we can, show both. Downloads always mean **downloads in the last 30 days, shown in thousands (k)**, so the projects can be compared. Used by is a count of repositories.
+
+For sources that only publish an all-time total:
+
+1. NuGet: weekly totals from [NuGet Trends](https://www.nugettrends.com) (\`/api/package/history/<id>\`); the last four weeks, scaled to 30 days.
+1. RubyGems: daily totals from [BestGems](https://bestgems.org) (\`/api/v1/gems/<gem>/total_downloads.json\`); today minus 30 days ago.
+1. C++ and C++.Qt release downloads, and VIPM: no history exists anywhere, so the collector stores the total in \`_data/usage.yml\` (\`downloads_total\`) and subtracts the total from the version committed at least 30 days earlier, scaled to 30 days. These first show a number in mid-January 2027.
 
 ## Main projects
 
 | Project | Downloads source | Example call | Sample (2026-12-17) | Users source |
 |---|---|---|---|---|
-| .Net | NuGet search API | `https://azuresearch-usnc.nuget.org/query?q=packageid:ApprovalTests` → `.data[0].totalDownloads` | 12.9M all time | GitHub dependents: 3,456 repos |
+| .Net | NuGet search API | `https://azuresearch-usnc.nuget.org/query?q=packageid:ApprovalTests` → `.data[0].totalDownloads` | 12.9M all time; about 175k in the last 30 days (NuGet Trends) | GitHub dependents: 3,456 repos |
 | C++ | GitHub release asset downloads (the single header) | `gh api repos/approvals/ApprovalTests.cpp/releases` → sum of `.assets[].download_count` | 37,654 all time | GitHub dependents shows 0, because header-only code isn't detected. Also packaged on vcpkg and Conan Center, but neither publishes download counts. |
 | C++.Qt | GitHub release asset downloads | Same as C++ | 108 all time | none |
 | Go | No download numbers (the Go module proxy doesn't publish any) | none | none | pkg.go.dev "Known importing modules" (HTML scrape of `?tab=importedby`): 1 |
@@ -23,7 +29,7 @@ Where we can, show both. Where a registry reports the last 30 days, the page sho
 | LabVIEW | VIPM installs badge (read the number from the SVG) | `https://www.vipm.io/package/sas_lib_approval_tests/badge.svg?metric=installs` | 2,651 installs | none (VIPM stars aren't users) |
 | PHP | Packagist stats API | `https://packagist.org/packages/approvals/approval-tests/stats.json` → `.downloads.monthly` / `.total` | 4,422 per month, 324,315 total | GitHub dependents: 1,258 repos |
 | Python | pypistats API | `https://pypistats.org/api/packages/approvaltests/recent` → `.data.last_month` | 108,594 per month | GitHub dependents: 630 repos |
-| Ruby | RubyGems API | `https://rubygems.org/api/v1/gems/approvals.json` → `.downloads` | 1.99M all time | GitHub dependents: 234 repos |
+| Ruby | RubyGems API | `https://rubygems.org/api/v1/gems/approvals.json` → `.downloads` | 1.99M all time; about 29k in the last 30 days (BestGems) | GitHub dependents: 234 repos |
 | Swift | No download numbers (Swift Package Manager doesn't publish any) | none | none | none (GitHub dependents shows 0) |
 | Lua | Not found on LuaRocks; needs checking | none | none | none |
 | Perl | CPAN publishes no download counts. Also check whether `Test-Approvals` on CPAN is this project. | none | none | none |
@@ -43,7 +49,7 @@ Repos where GitHub can't detect dependents (C++, Go, Swift, LabVIEW and others) 
 
 1. `tools/usage/<source>.sh`: one small script per source, each printing one number: `nuget.sh`, `npm.sh`, `pypi.sh`, `rubygems.sh`, `packagist.sh`, `pubdev.sh`, `vipm.sh`, `github_releases.sh`, `github_dependents.sh`, `goimporters.sh`. They need only `curl`, `jq` and `gh`.
 1. `tools/usage/collect_usage.sh` runs them all and writes `_data/usage.yml`. If any source fails, it names the failures, exits non-zero, and leaves the file unchanged.
-1. `builds/index.md` shows the numbers in the Downloads and Used by columns through `_includes/usage_number.html`, which rounds them (`12.9M`, `109k/mo`) and links each one to its source.
+1. `builds/index.md` shows the numbers in the Downloads and Used by columns through `_includes/usage_number.html`, which shows downloads in thousands (`175k`, `4.4k`) and links each number to its source.
 1. `.github/workflows/update_usage.yml` runs the collector every Monday (and on demand) and commits `_data/usage.yml` when it changes. `build_jekyll.yml` deploys when that workflow finishes.
 
 ## Decisions

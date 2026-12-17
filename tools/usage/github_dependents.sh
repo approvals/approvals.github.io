@@ -10,10 +10,10 @@ set -euo pipefail
 url="https://github.com/$1/network/dependents"
 
 count() {
-    curl -sfL --max-time 60 "$1" | tr -s ' \n' ' ' | grep -o '[0-9][0-9,]* Repositories' | head -1 | sed 's/ Repositories//; s/,//g' || true
+    curl -sfL --retry 3 --retry-delay 10 --retry-all-errors --max-time 60 "$1" | tr -s ' \n' ' ' | grep -o '[0-9][0-9,]* Repositories' | head -1 | sed 's/ Repositories//; s/,//g' || true
 }
 
-page=$(curl -sfL --max-time 60 "$url")
+page=$(curl -sfL --retry 3 --retry-delay 10 --retry-all-errors --max-time 60 "$url")
 ids=$(echo "$page" | grep -o 'package_id=[^"&]*' | sort -u | sed 's/package_id=//' || true)
 
 n=""

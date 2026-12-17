@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the collector reads last month's _data/usage.yml from git history
 
       - name: Collect usage numbers
         env:
