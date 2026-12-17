@@ -1,0 +1,7 @@
+# Usage numbers that no API provides, entered by hand. tools/usage/collect_usage.sh copies them into _data/usage.yml.
+# To update: see "Java" in InternalDocuments/usage_sources.md.
+java:
+  # Sonatype Publisher Insights, namespace com.approvaltests, "Total Downloads" for the last full month
+  downloads: 504100
+  month: November 2026
+  downloads_source: "https://central.sonatype.com/publishing/insights"

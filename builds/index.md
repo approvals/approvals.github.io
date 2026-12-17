@@ -27,7 +27,7 @@ title: Build Statuses
 | [Dart](https://github.com/approvals/ApprovalTests.Dart) | [![Build and test](https://github.com/approvals/ApprovalTests.Dart/actions/workflows/build_and_test.yml/badge.svg)](https://github.com/approvals/ApprovalTests.Dart/actions/workflows/build_and_test.yml) | {% include usage_number.html p=u.dart kind="downloads" %} | {% include usage_number.html p=u.dart kind="users" %} |
 | [Elixir](https://github.com/approvals/ApprovalTests.Elixir) | [![.github/workflows/test.yml](https://github.com/approvals/Approvaltests.Elixir/actions/workflows/test.yml/badge.svg)](https://github.com/approvals/Approvaltests.Elixir/actions/workflows/test.yml) | — | — |
 
-_Approximate, updated {{ site.data.usage.updated }}. Downloads / month is downloads in the last 30 days, in thousands (k). Used by counts GitHub repositories that depend on the project (for Go, modules that import it on pkg.go.dev). C++ and LabVIEW only publish all-time totals, so their monthly numbers appear once 30 days of totals have been recorded._
+_Approximate, updated {{ site.data.usage.updated }}. Downloads / month is downloads in the last 30 days, in thousands (k). Used by counts GitHub repositories that depend on the project (for Go, modules that import it on pkg.go.dev). Java's number is for {{ site.data.usage_manual.java.month }}, read by hand from Sonatype, which has no API for it. C++ and LabVIEW only publish all-time totals, so their monthly numbers appear once 30 days of totals have been recorded._
 
 ## Starter Projects
 

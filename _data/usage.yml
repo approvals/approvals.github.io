@@ -8,7 +8,7 @@ projects:
     users_source: "https://github.com/approvals/ApprovalTests.Net/network/dependents"
   cpp:
     downloads_source: "https://github.com/approvals/ApprovalTests.cpp/releases"
-    downloads_total: 37655
+    downloads_total: 37656
   cppqt:
     downloads_source: "https://github.com/approvals/ApprovalTests.cpp.Qt/releases"
     downloads_total: 108
@@ -16,6 +16,8 @@ projects:
     users: 1
     users_source: "https://pkg.go.dev/github.com/approvals/go-approval-tests?tab=importedby"
   java:
+    downloads: 504100
+    downloads_source: "https://central.sonatype.com/publishing/insights"
     users: 2381
     users_source: "https://github.com/approvals/ApprovalTests.Java/network/dependents"
   js:

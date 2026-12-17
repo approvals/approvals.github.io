@@ -32,6 +32,11 @@ monthly_from_history() {
     echo $(( ($2 - old_total) * 30 / days ))
 }
 
+# manual <id> <key>: a value entered by hand in _data/usage_manual.yml, for numbers no API provides
+manual() {
+    awk -v id="$1" -v key="$2:" '$0 == id ":" {f = 1; next} /^[a-z]/ {f = 0} f && $1 == key {sub(/^[^:]*: */, ""); gsub(/"/, ""); print}' "$root/_data/usage_manual.yml"
+}
+
 # fetch <script> <args...>: run one source script, print its number, or record a failure.
 # It runs inside $(...), a subshell, so failures go to a file rather than a variable.
 fetch() {
@@ -83,7 +88,7 @@ project go \
     "" "" \
     "$(fetch goimporters.sh github.com/approvals/go-approval-tests)" "https://pkg.go.dev/github.com/approvals/go-approval-tests?tab=importedby"
 project java \
-    "" "" \
+    "$(manual java downloads)" "$(manual java downloads_source)" \
     "$(fetch github_dependents.sh approvals/ApprovalTests.Java)" "$(deps ApprovalTests.Java)"
 project js \
     "$(fetch npm.sh approvals @approval-tests/approvals)" "https://www.npmjs.com/package/@approval-tests/approvals" \

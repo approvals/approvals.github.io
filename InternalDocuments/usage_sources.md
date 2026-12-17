@@ -24,7 +24,7 @@ For sources that only publish an all-time total:
 | C++ | GitHub release asset downloads (the single header) | `gh api repos/approvals/ApprovalTests.cpp/releases` → sum of `.assets[].download_count` | 37,654 all time | GitHub dependents shows 0, because header-only code isn't detected. Also packaged on vcpkg and Conan Center, but neither publishes download counts. |
 | C++.Qt | GitHub release asset downloads | Same as C++ | 108 all time | none |
 | Go | No download numbers (the Go module proxy doesn't publish any) | none | none | pkg.go.dev "Known importing modules" (HTML scrape of `?tab=importedby`): 1 |
-| Java | Maven Central publishes no public download counts. The Sonatype Central Portal shows them to publishers after login. | Manual, or a script using a publisher token | not available | GitHub dependents: 2,381 repos (largest package) |
+| Java | Sonatype Publisher Insights (log in at `central.sonatype.com/publishing/insights`), by hand; there is no API | none | 504.1K in November 2026 | GitHub dependents: 2,381 repos (largest package) |
 | JavaScript | npm downloads API, for both package names | `https://api.npmjs.org/downloads/point/last-month/@approval-tests/approvals` and `.../approvals` → `.downloads` | 22,928 + 28,575 per month | GitHub dependents: 352 repos |
 | LabVIEW | VIPM installs badge (read the number from the SVG) | `https://www.vipm.io/package/sas_lib_approval_tests/badge.svg?metric=installs` | 2,651 installs | none (VIPM stars aren't users) |
 | PHP | Packagist stats API | `https://packagist.org/packages/approvals/approval-tests/stats.json` → `.downloads.monthly` / `.total` | 4,422 per month, 324,315 total | GitHub dependents: 1,258 repos |
@@ -52,6 +52,12 @@ Repos where GitHub can't detect dependents (C++, Go, Swift, LabVIEW and others) 
 1. `builds/index.md` shows the numbers in the Downloads and Used by columns through `_includes/usage_number.html`, which shows downloads in thousands (`175k`, `4.4k`) and links each number to its source.
 1. `.github/workflows/update_usage.yml` runs the collector every Monday (and on demand) and commits `_data/usage.yml` when it changes. `build_jekyll.yml` deploys when that workflow finishes.
 
+## Java, by hand
+
+Sonatype has no API for download numbers, so Java's monthly number is copied by hand into `_data/usage_manual.yml`, and the collector picks it up from there.
+To update it, log in to [Publisher Insights](https://central.sonatype.com/publishing/insights), select the `com.approvaltests` namespace, and copy "Total Downloads" for the last full month into `downloads` and `month`.
+Scarf, which Sonatype links to, could make this automatic, but it needs its own enrollment and an API token.
+
 ## Decisions
 
 1. JavaScript adds both npm package names together (`approvals` and `@approval-tests/approvals`).
@@ -59,6 +65,3 @@ Repos where GitHub can't detect dependents (C++, Go, Swift, LabVIEW and others) 
 1. .Net counts the `ApprovalTests` package only, not related packages such as `ApprovalUtilities`.
 1. Downloads are the last 30 days in thousands (k); Used by stays a plain count of repositories, so small counts stay readable.
 
-## Open questions
-
-1. Java: can anyone read the Sonatype Central Portal download numbers? Until then, Java shows "Used by" only.
